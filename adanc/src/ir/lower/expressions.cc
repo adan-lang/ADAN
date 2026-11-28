@@ -267,7 +267,7 @@ void IRLowerer::visit(UnaryExpr &node)
         instruction = builder.CreateNot(operand);
         break;
     case UnaryOp::Hashtag:
-        // Support arrays. The intent is to get the length of an array (array literal or not).
+        instruction = builder.CreateExtractValue(operand, 1);
         break;
     case UnaryOp::Increment:
         {

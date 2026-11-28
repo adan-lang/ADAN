@@ -1,7 +1,3 @@
 local x = [1, 2, 3]
-
-function y -> (index) {
-    <- index + 1.2
-}
-
-y <- (x[1])
+local y = #x
+local z = #[4, 5, 6]

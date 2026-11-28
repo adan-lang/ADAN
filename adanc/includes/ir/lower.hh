@@ -73,8 +73,8 @@ class IRLowerer : public ASTVisitor {
     void visit(CallExpr &node) override;
     void visit(Identifier &node) override;
     void visit(BinaryExpr &node) override; // @todo This just needs support for compound operators and exponentiation.
-    void visit(UnaryExpr &node) override; // @todo This just needs support for '#'.
-    
+    void visit(UnaryExpr &node) override;
+
     void visit(ReturnStmt &node) override;
     void visit(ExprStmt &node) override;
     void visit(IfStmt &node) override;
