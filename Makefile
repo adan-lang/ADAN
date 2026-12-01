@@ -4,8 +4,6 @@ SHELL := /bin/bash
 
 BUILD_DIR ?= ./build/ninja
 BUILD_LOG ?= /tmp/adan_build.log
-LLVM_DIR ?= $(shell for config in /usr/lib/llvm-*/lib/cmake/llvm/LLVMConfigVersion.cmake; do [ -f "$$config" ] || continue; version=$$(sed -n 's/^set(PACKAGE_VERSION "\([^"]*\)").*/\1/p' "$$config"); major=$${version%%.*}; [ "$$major" -ge 23 ] && printf '%s %s\n' "$$version" "$${config%/LLVMConfigVersion.cmake}"; done | sort -V | tail -n 1 | cut -d' ' -f2-)
-LLVM_DIR_ARG = $(if $(strip $(LLVM_DIR)),-DLLVM_DIR="$(LLVM_DIR)")
 
 run: build
 	@output_file=$$(mktemp) || { printf "Failed to create temporary output file\n" >&2; exit 1; }; \
@@ -50,7 +48,7 @@ build:
 	    fi; \
 	}; \
 	printf "————————————————————————— Build Logs —————————————————————————\n"; \
-	if ! cmake -S . -B "$(BUILD_DIR)" $(LLVM_DIR_ARG) -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_BUILD_TYPE=Release > "$(BUILD_LOG)" 2>&1; then \
+	if ! cmake -S . -B "$(BUILD_DIR)" -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_BUILD_TYPE=Release > "$(BUILD_LOG)" 2>&1; then \
 	    report_build_failure; \
 	    exit 1; \
 	fi; \
@@ -64,7 +62,7 @@ build:
 	        sub(/^\[/, "", progress); \
 	        sub(/\]$$/, "", progress); \
 	        split(progress, counters, "/"); \
-	        command_total = counters[2] - 2; \
+	        command_total = counters[2] - 1; \
 	        detail = $$0; \
 	        sub(/^\[[0-9]+\/[0-9]+\] /, "", detail); \
 	        if (detail ~ /^Building CXX object /) { \

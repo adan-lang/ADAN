@@ -1,17 +1,11 @@
-#include <llvm/IR/LLVMContext.h>
-#include <llvm/Support/raw_ostream.h>
-
 #include <cstddef>
 #include <cstdio>
-#include <format>
-#include <print>
 #include <string>
 #include <utility>
 
 #include "built-ins.hh"
 #include "declaration-collector.hh"
 #include "diagnostics.hh"
-#include "lower.hh"
 #include "parser.hh"
 #include "scope-manager.hh"
 #include "tools.hh"
@@ -22,26 +16,26 @@ static constexpr std::string COMPILER_VERSION = "version-1.3.0";
 static inline void show_main_message()
 {
     std::println("\n"
-                 "\033[1mUsage:\033[0m adan \033[2m[options]\033[0m <file>\n"
-                 "\n"
-                 "\033[1mArguments:\033[0m\n"
-                 "    \033[32m--version\033[0m, \033[32m-v\033[0m     Get your "
-                 "version of ADAN that's on your machine.\n"
-                 "    \033[32m--help\033[0m, \033[32m-h\033[0m        Display "
-                 "this message.\n"
-                 "\n"
-                 "ADAN is in BETA and is a passion project of mine.\n"
-                 "\n"
-                 "Support the development of ADAN by starring the\n"
-                 "repository over on GitHub!\n"
-                 "\n"
-                 "  \u27a4  \033[1;3;34mhttps://git.adan.sh/\033[0m\n"
-                 "\n"
-                 "For reporting a bug, please create a new issue on GitHub."
-                 "\n");
+        "\033[1mUsage:\033[0m adan \033[2m[options]\033[0m <file>\n"
+        "\n"
+        "\033[1mArguments:\033[0m\n"
+        "    \033[32m--version\033[0m, \033[32m-v\033[0m     Get your "
+        "version of ADAN that's on your machine.\n"
+        "    \033[32m--help\033[0m, \033[32m-h\033[0m        Display "
+        "this message.\n"
+        "\n"
+        "ADAN is in BETA and is a passion project of mine.\n"
+        "\n"
+        "Support the development of ADAN by starring the\n"
+        "repository over on GitHub!\n"
+        "\n"
+        "  \u27a4  \033[1;3;34mhttps://git.adan.sh/\033[0m\n"
+        "\n"
+        "For reporting a bug, please create a new issue on GitHub."
+        "\n");
 }
 
-int main(const int argc, char *argv[])
+int main(const int argc, char* argv[])
 {
     bool show_help = false;
     bool show_version = false;
@@ -105,8 +99,9 @@ int main(const int argc, char *argv[])
             program.stmts[i]->accept(collector);
         }
     }
-    catch (const DiagnosticAbort &)
-    {}
+    catch (const DiagnosticAbort&)
+    {
+    }
 
     symbol_table.set_shadow_warnings_enabled(false);
 
@@ -122,47 +117,15 @@ int main(const int argc, char *argv[])
         type_checker.check(program);
         type_checker.finalize();
     }
-    catch (const DiagnosticAbort &)
-    {}
+    catch (const DiagnosticAbort&)
+    {
+    }
 
     if (diagnostics.has_errors())
     {
         diagnostics.output();
         return 1;
     }
-
-    llvm::LLVMContext llvm_context;
-    IRLowerer lowerer{llvm_context, file_path, diagnostics};
-
-    try
-    {
-        // @todo Work on supporting non-top-level function declarations.
-        for (const auto &stmt : program.stmts)
-        {
-            const auto *function = dynamic_cast<FuncDecl *>(stmt.get());
-            if (function != nullptr)
-                lowerer.declare_function(function->name, prune(symbol_table.lookup(function->name)->type));
-        }
-
-        for (const auto &stmt : program.stmts)
-        {
-            if (const auto *function = dynamic_cast<FuncDecl *>(stmt.get()); function != nullptr)
-            {
-                if (auto lowered = lowerer.lower_function(*function); !lowered)
-                    diagnostics.error(std::format("Failed to lower function: \"{}\": {}", function->name, lowered.error()));
-            }
-        }
-
-        lowerer.lower_program(program);
-    }
-    catch (const DiagnosticAbort &)
-    {}
-
-    diagnostics.output();
-    if (diagnostics.has_errors())
-        return 1;
-
-    lowerer.module().print(llvm::outs(), nullptr);
 
     return 0;
 }
