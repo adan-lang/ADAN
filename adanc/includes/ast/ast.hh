@@ -99,6 +99,8 @@ enum class BinaryOp : uint8_t {
     Equal,
     EqualEqual,
     NotEqualEqual,
+    And,
+    Or,
     PlusAssign,
     MinusAssign,
     MultiplyAssign,

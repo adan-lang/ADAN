@@ -112,6 +112,10 @@ std::string_view token_kind_name(const TokenKind kind)
         return "For";
     case TokenKind::In:
         return "In";
+    case TokenKind::And:
+        return "And";
+    case TokenKind::Or:
+        return "Or";
     case TokenKind::Print:
         return "Print";
     }

@@ -4,7 +4,8 @@
 
 #include "scanner-helpers.hh"
 
-enum class TokenKind : std::uint8_t {
+enum class TokenKind : std::uint8_t
+{
     // Special
     Ident,
     Eof,
@@ -14,51 +15,51 @@ enum class TokenKind : std::uint8_t {
     Float,
     String,
     Bool,
-    TemplateString,   // Raw string segment
+    TemplateString, // Raw string segment
     InterpolateStart, // ${
-    InterpolateEnd,   // }
+    InterpolateEnd, // }
 
     // Symbols
-    Plus,        // +
-    Minus,       // -
-    Multiply,    // *
-    Divide,      // /
-    Power,       // ^
-    Modulo,      // %
+    Plus, // +
+    Minus, // -
+    Multiply, // *
+    Divide, // /
+    Power, // ^
+    Modulo, // %
     GreaterThan, // >
-    LessThan,    // <
-    Equal,       // =
-    SemiColon,   // ;
-    Hashtag,     // #
-    Dollar,      // $
-    LParen,      // (
-    RParen,      // )
-    LBracket,    // [
-    RBracket,    // ]
-    LBrace,      // {
-    RBrace,      // }
-    Quote,       // "
-    Apostrophe,  // '
-    Ellipsis,    // ...
-    Tick,        // `
-    Comma,       // ,
-    Not,         // !
+    LessThan, // <
+    Equal, // =
+    SemiColon, // ;
+    Hashtag, // #
+    Dollar, // $
+    LParen, // (
+    RParen, // )
+    LBracket, // [
+    RBracket, // ]
+    LBrace, // {
+    RBrace, // }
+    Quote, // "
+    Apostrophe, // '
+    Ellipsis, // ...
+    Tick, // `
+    Comma, // ,
+    Not, // !
 
     // Variant Symbols
-    Arrow,          // ->
-    BackArrow,      // <-
-    Increment,      // ++
-    Decrement,      // --
-    PlusAssign,     // +=
-    MinusAssign,    // -=
+    Arrow, // ->
+    BackArrow, // <-
+    Increment, // ++
+    Decrement, // --
+    PlusAssign, // +=
+    MinusAssign, // -=
     MultiplyAssign, // *=
-    DivideAssign,   // /=
-    PowerAssign,    // ^=
-    ModuloAssign,   // %=
-    EqualEqual,     // ==
-    NotEqualEqual,  // !==
-    GreaterEqual,   // >=
-    LessEqual,      // <=
+    DivideAssign, // /=
+    PowerAssign, // ^=
+    ModuloAssign, // %=
+    EqualEqual, // ==
+    NotEqualEqual, // !==
+    GreaterEqual, // >=
+    LessEqual, // <=
 
     // Keywords
     Local,
@@ -67,12 +68,15 @@ enum class TokenKind : std::uint8_t {
     While,
     For,
     In,
+    And,
+    Or,
 
     // Built-ins (Keywords)
     Print,
 };
 
-struct Token {
+struct Token
+{
     TokenKind kind;
     std::string lexeme;
 
@@ -81,6 +85,7 @@ struct Token {
 
     [[nodiscard]] std::string to_string() const
     {
-        return "Token { kind: \033[1;32m" + std::string(token_kind_name(kind)) + "\033[0m, lexeme: \033[1;33m\"" + lexeme + "\"\033[0m, line: " + std::to_string(line) + ", column: " + std::to_string(column) + " }";
+        return "Token { kind: \033[1;32m" + std::string(token_kind_name(kind)) + "\033[0m, lexeme: \033[1;33m\"" +
+            lexeme + "\"\033[0m, line: " + std::to_string(line) + ", column: " + std::to_string(column) + " }";
     }
 };

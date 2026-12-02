@@ -32,6 +32,10 @@ inline std::string_view op_to_string(const BinaryOp op)
         return "==";
     case BinaryOp::NotEqualEqual:
         return "!==";
+    case BinaryOp::And:
+        return "and";
+    case BinaryOp::Or:
+        return "or";
     case BinaryOp::PlusAssign:
         return "+=";
     case BinaryOp::MinusAssign:

@@ -19,12 +19,15 @@ const std::unordered_map<TokenKind, std::string_view> keywords = {
     {TokenKind::While, "while"},
     {TokenKind::For, "for"},
     {TokenKind::In, "in"},
+    {TokenKind::And, "and"},
+    {TokenKind::Or, "or"},
 };
 
-class Lexer {
+class Lexer
+{
     std::string_view source{};
 
-    Diagnostics &diagnostics;
+    Diagnostics& diagnostics;
 
     std::size_t position{};
 
@@ -35,8 +38,12 @@ class Lexer {
 
     std::queue<Token> pending{};
 
-  public:
-    explicit Lexer(const std::string_view source_text, Diagnostics &diagnostics, const int start_line = 1, const int start_column = 1) : source{source_text}, diagnostics{diagnostics}, line{start_line}, column{start_column} {}
+public:
+    explicit Lexer(const std::string_view source_text, Diagnostics& diagnostics, const int start_line = 1,
+                   const int start_column = 1) : source{source_text}, diagnostics{diagnostics}, line{start_line},
+                                                 column{start_column}
+    {
+    }
 
     Token next()
     {
@@ -57,7 +64,7 @@ class Lexer {
         return token;
     }
 
-  private:
+private:
     Token lex();
 
     [[noreturn]] void report_error(std::string message) const
@@ -139,30 +146,30 @@ class Lexer {
         switch (c)
         {
         case 'n':
-            return '\n'; // newline
+            return '\n'; // Newline
         case 't':
-            return '\t'; // horizontal tab
+            return '\t'; // Horizontal Tab
         case 'r':
-            return '\r'; // carriage return
+            return '\r'; // Carriage Return
         case '\\':
-            return '\\'; // backslash
+            return '\\'; // Backslash
         case '"':
-            return '"'; // double quote
+            return '"'; // Quotation
         case '\'':
-            return '\''; // single quote
+            return '\''; // Apostrophe
         case '`':
-            return '`'; // backtick
+            return '`'; // Backtick
         case '0':
-            return '\0'; // null
+            return '\0'; // Null
         case 'b':
-            return '\b'; // backspace
+            return '\b'; // Backspace
         case 'v':
-            return '\v'; // vertical tab
+            return '\v'; // Vertical Tab
         default:
             if (c == '\0')
                 return c;
 
-            diagnostics.warning(std::format("Unknown escape sequence '\\{}'", c), line, column);
+            diagnostics.warning(std::format("Unknown escape sequence: \"{}\"", c), line, column);
             return c;
         }
     }

@@ -165,7 +165,7 @@ Token Lexer::lex()
             advance();
             return Token{.kind = TokenKind::Ellipsis, .lexeme = "..."};
         }
-        report_error("Unexpected character '.'");
+        report_error("Unexpected character: \".\"");
 
     case ',':
         advance();
@@ -194,7 +194,8 @@ Token Lexer::lex()
                 {
                     advance();
                 }
-                else if (source[position] == '.' && !is_float && position + 1 < source.length() && std::isdigit(source[position + 1]))
+                else if (source[position] == '.' && !is_float && position + 1 < source.length() && std::isdigit(
+                    source[position + 1]))
                 {
                     is_float = true;
                     advance();
@@ -233,8 +234,7 @@ Token Lexer::lex()
 
             if (is_eof())
                 report_error("Unterminated string literal");
-            else
-                advance();
+            advance();
 
             return Token{.kind = TokenKind::String, .lexeme = contents};
         }
@@ -246,7 +246,7 @@ Token Lexer::lex()
             std::string segment;
             int segment_line{line};
             int segment_column{column};
-            std::vector<char> stack{'`'};
+            std::vector stack{'`'};
 
             while (!is_eof() && !stack.empty())
             {
@@ -279,8 +279,7 @@ Token Lexer::lex()
                         const int nested_column{column};
                         advance();
 
-                        // @todo kill myself
-                        std::vector<char> local_stack{'`'};
+                        std::vector local_stack{'`'};
 
                         while (!is_eof() && !local_stack.empty())
                         {
@@ -337,7 +336,10 @@ Token Lexer::lex()
                 {
                     if (!segment.empty())
                     {
-                        pending.push(Token{.kind = TokenKind::TemplateString, .lexeme = segment, .line = segment_line, .column = segment_column});
+                        pending.push(Token{
+                            .kind = TokenKind::TemplateString, .lexeme = segment, .line = segment_line,
+                            .column = segment_column
+                        });
                         segment.clear();
                     }
 
@@ -346,7 +348,10 @@ Token Lexer::lex()
                     advance();
                     advance();
 
-                    pending.push(Token{.kind = TokenKind::InterpolateStart, .lexeme = "${", .line = interpolation_line, .column = interpolation_column});
+                    pending.push(Token{
+                        .kind = TokenKind::InterpolateStart, .lexeme = "${", .line = interpolation_line,
+                        .column = interpolation_column
+                    });
                     segment_line = line;
                     segment_column = column;
                     stack.push_back('{');
@@ -388,7 +393,9 @@ Token Lexer::lex()
                             }
                         }
 
-                        pending.push(Token{.kind = TokenKind::InterpolateEnd, .lexeme = "}", .line = line, .column = column});
+                        pending.push(Token{
+                            .kind = TokenKind::InterpolateEnd, .lexeme = "}", .line = line, .column = column
+                        });
                         advance();
                         segment_line = line;
                         segment_column = column;
@@ -408,10 +415,11 @@ Token Lexer::lex()
 
             if (is_eof())
                 report_error("Unterminated template literal");
-            else
-                advance();
+            advance();
 
-            pending.push(Token{.kind = TokenKind::TemplateString, .lexeme = segment, .line = segment_line, .column = segment_column});
+            pending.push(Token{
+                .kind = TokenKind::TemplateString, .lexeme = segment, .line = segment_line, .column = segment_column
+            });
 
             auto first = pending.front();
             pending.pop();
@@ -419,9 +427,13 @@ Token Lexer::lex()
             return first;
         }
 
-        for (const auto &[key, value] : keywords)
+        for (const auto& [key, value] : keywords)
         {
-            if (value == source.substr(position, value.length()) && !isalnum(source[position + value.length()]))
+            const std::size_t keyword_end = position + value.length();
+            const bool at_identifier_boundary =
+                keyword_end >= source.length() ||
+                (!std::isalnum(static_cast<unsigned char>(source[keyword_end])) && source[keyword_end] != '_');
+            if (value == source.substr(position, value.length()) && at_identifier_boundary)
             {
                 for (std::size_t i{}; i < value.length(); ++i)
                     advance();
@@ -442,6 +454,6 @@ Token Lexer::lex()
             return Token{.kind = TokenKind::Ident, .lexeme = std::move(value)};
         }
 
-        report_error(std::format("Unexpected character '{}'", curr));
+        report_error(std::format("Unexpected character: \"{}\"", curr));
     }
 }

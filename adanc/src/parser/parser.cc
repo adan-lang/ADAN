@@ -29,11 +29,9 @@ Block Parser::parse_block()
     return block;
 }
 
-// expressions
-
 std::unique_ptr<Expr> Parser::parse_expr()
 {
-    auto lhs = parse_comparison();
+    auto lhs = parse_or();
 
     BinaryOp op;
     switch (current_token.kind)
@@ -68,11 +66,40 @@ std::unique_ptr<Expr> Parser::parse_expr()
     return std::make_unique<BinaryExpr>(op, std::move(lhs), std::move(rhs));
 }
 
+std::unique_ptr<Expr> Parser::parse_or()
+{
+    auto lhs = parse_and();
+
+    while (matches(TokenKind::Or))
+    {
+        advance();
+        auto rhs = parse_and();
+        lhs = std::make_unique<BinaryExpr>(BinaryOp::Or, std::move(lhs), std::move(rhs));
+    }
+
+    return lhs;
+}
+
+std::unique_ptr<Expr> Parser::parse_and()
+{
+    auto lhs = parse_comparison();
+
+    while (matches(TokenKind::And))
+    {
+        advance();
+        auto rhs = parse_comparison();
+        lhs = std::make_unique<BinaryExpr>(BinaryOp::And, std::move(lhs), std::move(rhs));
+    }
+
+    return lhs;
+}
+
 std::unique_ptr<Expr> Parser::parse_comparison()
 {
     auto lhs = parse_additive();
 
-    while (matches(TokenKind::GreaterThan, TokenKind::GreaterEqual, TokenKind::LessThan, TokenKind::LessEqual, TokenKind::EqualEqual, TokenKind::NotEqualEqual))
+    while (matches(TokenKind::GreaterThan, TokenKind::GreaterEqual, TokenKind::LessThan, TokenKind::LessEqual,
+                   TokenKind::EqualEqual, TokenKind::NotEqualEqual))
     {
         BinaryOp op;
         switch (current_token.kind)
@@ -266,39 +293,47 @@ std::unique_ptr<Expr> Parser::parse_primary()
 {
     switch (current_token.kind)
     {
-    case TokenKind::Int: {
-        int64_t value{};
-
-        if (auto [ptr, ec] = fast_float::from_chars(current_token.lexeme.data(), current_token.lexeme.data() + current_token.lexeme.size(), value); ec != std::errc())
+    case TokenKind::Int:
         {
-            report_error("Failed to parse integer literal");
+            int64_t value{};
+
+            if (auto [ptr, ec] = fast_float::from_chars(current_token.lexeme.data(),
+                                                        current_token.lexeme.data() + current_token.lexeme.size(),
+                                                        value); ec != std::errc())
+            {
+                report_error("Failed to parse integer literal");
+            }
+
+            advance();
+            return std::make_unique<IntLiteral>(value);
         }
 
-        advance();
-        return std::make_unique<IntLiteral>(value);
-    }
-
-    case TokenKind::Float: {
-        double value{};
-
-        if (auto [ptr, ec] = fast_float::from_chars(current_token.lexeme.data(), current_token.lexeme.data() + current_token.lexeme.size(), value); ec != std::errc())
+    case TokenKind::Float:
         {
-            report_error("Failed to parse floating-point literal");
+            double value{};
+
+            if (auto [ptr, ec] = fast_float::from_chars(current_token.lexeme.data(),
+                                                        current_token.lexeme.data() + current_token.lexeme.size(),
+                                                        value); ec != std::errc())
+            {
+                report_error("Failed to parse floating-point literal");
+            }
+
+            advance();
+            return std::make_unique<FloatLiteral>(value);
         }
 
-        advance();
-        return std::make_unique<FloatLiteral>(value);
-    }
+    case TokenKind::String:
+        {
+            auto token = advance();
+            return std::make_unique<StringLiteral>(std::move(token.lexeme));
+        }
 
-    case TokenKind::String: {
-        auto token = advance();
-        return std::make_unique<StringLiteral>(std::move(token.lexeme));
-    }
-
-    case TokenKind::Bool: {
-        const auto token = advance();
-        return std::make_unique<BoolLiteral>(token.lexeme == "true");
-    }
+    case TokenKind::Bool:
+        {
+            const auto token = advance();
+            return std::make_unique<BoolLiteral>(token.lexeme == "true");
+        }
 
     case TokenKind::TemplateString:
     case TokenKind::InterpolateStart:
@@ -307,45 +342,46 @@ std::unique_ptr<Expr> Parser::parse_primary()
     case TokenKind::LBracket:
         return parse_array_literal();
 
-    case TokenKind::Ident: {
-        auto token = advance();
-        if (!matches(TokenKind::BackArrow) || next_token.kind != TokenKind::LParen)
-            return std::make_unique<Identifier>(std::move(token.lexeme));
-
-        advance();
-        expect(TokenKind::LParen);
-        std::vector<std::unique_ptr<Expr>> args;
-        while (!matches(TokenKind::RParen))
+    case TokenKind::Ident:
         {
-            if (matches(TokenKind::Eof))
-                report_error("Unterminated function call: expected ')'");
-
-            args.push_back(parse_expr());
-            if (!matches(TokenKind::Comma))
-                break;
+            auto token = advance();
+            if (!matches(TokenKind::BackArrow) || next_token.kind != TokenKind::LParen)
+                return std::make_unique<Identifier>(std::move(token.lexeme));
 
             advance();
-            if (matches(TokenKind::RParen))
-                break;
+            expect(TokenKind::LParen);
+            std::vector<std::unique_ptr<Expr>> args;
+            while (!matches(TokenKind::RParen))
+            {
+                if (matches(TokenKind::Eof))
+                    report_error("Unterminated function call: expected ')'");
+
+                args.push_back(parse_expr());
+                if (!matches(TokenKind::Comma))
+                    break;
+
+                advance();
+                if (matches(TokenKind::RParen))
+                    break;
+            }
+
+            expect(TokenKind::RParen);
+            return std::make_unique<CallExpr>(std::move(token.lexeme), std::move(args));
         }
 
-        expect(TokenKind::RParen);
-        return std::make_unique<CallExpr>(std::move(token.lexeme), std::move(args));
-    }
-
-    case TokenKind::LParen: {
-        advance();
-        auto expression = parse_expr();
-        expect(TokenKind::RParen);
-        return expression;
-    }
+    case TokenKind::LParen:
+        {
+            advance();
+            auto expression = parse_expr();
+            expect(TokenKind::RParen);
+            return expression;
+        }
 
     default:
-        report_error(std::format("Expected primary, got {} ('{}')", token_kind_name(current_token.kind), current_token.lexeme));
+        report_error(std::format("Expected primary, got {} ('{}')", token_kind_name(current_token.kind),
+                                 current_token.lexeme));
     }
 }
-
-// statements
 
 std::unique_ptr<Stmt> Parser::parse_stmt()
 {
@@ -474,7 +510,8 @@ std::unique_ptr<Stmt> Parser::parse_for()
         }
 
         Block body = parse_block();
-        return std::make_unique<NumericForStmt>(std::move(name), std::move(start), std::move(stop), std::move(step), std::move(body));
+        return std::make_unique<NumericForStmt>(std::move(name), std::move(start), std::move(stop), std::move(step),
+                                                std::move(body));
     }
 
     report_error("Expected 'in' or '=' after for-loop variable");

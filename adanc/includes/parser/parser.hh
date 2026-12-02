@@ -11,22 +11,24 @@
 #include "scanner-helpers.hh"
 #include "scanner.hh"
 
-class Parser {
+class Parser
+{
     Lexer lexer;
     Token current_token;
     Token next_token;
 
-    Diagnostics &diagnostics;
+    Diagnostics& diagnostics;
 
     [[noreturn]] void report_error(std::string message) const
     {
         diagnostics.error(std::move(message), current_token.line, current_token.column);
     }
 
-  public:
-    explicit Parser(const std::string_view input, Diagnostics &diagnostics) : lexer{input, diagnostics}, current_token(),
-                                                                        next_token(),
-                                                                        diagnostics{diagnostics}
+public:
+    explicit Parser(const std::string_view input, Diagnostics& diagnostics) : lexer{input, diagnostics},
+                                                                              current_token(),
+                                                                              next_token(),
+                                                                              diagnostics{diagnostics}
     {
     }
 
@@ -40,13 +42,14 @@ class Parser {
             while (current_token.kind != TokenKind::Eof)
                 statements.push_back(parse_stmt());
         }
-        catch (const DiagnosticAbort &)
-        {}
+        catch (const DiagnosticAbort&)
+        {
+        }
 
         return statements;
     }
 
-  private:
+private:
     Token advance()
     {
         Token previous = std::move(current_token);
@@ -59,13 +62,15 @@ class Parser {
     {
         if (current_token.kind != kind)
         {
-            report_error(std::format("Expected {}, got {} (\"{}\")", token_kind_name(kind), token_kind_name(current_token.kind), current_token.lexeme));
+            report_error(std::format("Expected {}, got {} (\"{}\")", token_kind_name(kind),
+                                     token_kind_name(current_token.kind), current_token.lexeme));
         }
 
         return advance();
     }
 
-    template <typename... T> bool matches(T... types) const
+    template <typename... T>
+    bool matches(T... types) const
     {
         return ((current_token.kind == types) || ...);
     }
@@ -73,6 +78,8 @@ class Parser {
     Block parse_block();
 
     std::unique_ptr<Expr> parse_expr();
+    std::unique_ptr<Expr> parse_or();
+    std::unique_ptr<Expr> parse_and();
     std::unique_ptr<Expr> parse_comparison();
     std::unique_ptr<Expr> parse_additive();
     std::unique_ptr<Expr> parse_multiplicative();
