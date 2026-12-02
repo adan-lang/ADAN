@@ -53,7 +53,7 @@ build:
 	    exit 1; \
 	fi; \
 	awk_interactive_option=; \
-	if awk -W interactive 'BEGIN { exit }' </dev/null >/dev/null 2>&1; then \
+	if awk interactive 'BEGIN { exit }' </dev/null >/dev/null 2>&1; then \
 	    awk_interactive_option="-W interactive"; \
 	fi; \
 	if ! cmake --build "$(BUILD_DIR)" --parallel 6 2>&1 | tee "$(BUILD_LOG)" | awk $$awk_interactive_option ' \
