@@ -18,3 +18,10 @@ inline std::uint8_t VM::emit_constant(const std::int64_t constant)
     chunk.constants.emplace_back(constant);
     return index;
 }
+
+inline std::uint8_t VM::emit_symbol(const std::string& symbol)
+{
+    const auto index = static_cast<std::uint8_t>(symbols.size());
+    symbols[symbol] = index;
+    return index;
+}

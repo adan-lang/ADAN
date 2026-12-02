@@ -1,0 +1,70 @@
+#include "vm.hh"
+#include "ast.hh"
+#include "ast-helpers.hh"
+#include "chunk.hh"
+#include "emit.hh"
+
+#include <format>
+#include <memory>
+
+Chunk VM::compile(const std::vector<std::unique_ptr<Stmt>>& stmts)
+{
+    for (const auto& stmt : stmts)
+        compile_stmt(stmt.get());
+    return chunk;
+}
+
+void VM::compile_expr(const Expr* expr)
+{
+    if (auto* literal = dynamic_cast<const IntLiteral*>(expr))
+    {
+        const auto index = emit_constant(literal->value);
+        emit(Opcode::Push);
+        emit(index);
+    }
+    else if (auto* variable = dynamic_cast<const Identifier*>(expr))
+    {
+        const auto index = emit_symbol(variable->name);
+        emit(Opcode::Load);
+        emit(index);
+    }
+    else if (auto* binary_expr = dynamic_cast<const BinaryExpr*>(expr))
+    {
+        compile_expr(binary_expr->lhs.get());
+        compile_expr(binary_expr->rhs.get());
+
+        switch (binary_expr->op)
+        {
+        case BinaryOp::Plus:
+            emit(Opcode::Plus);
+            break;
+        case BinaryOp::Minus:
+            emit(Opcode::Minus);
+            break;
+        case BinaryOp::Multiply:
+            emit(Opcode::Multiply);
+            break;
+        case BinaryOp::Divide:
+            emit(Opcode::Divide);
+            break;
+        default:
+            diagnostics.error(std::format("Unsupported binary operator: \"{}\"", op_to_string(binary_expr->op)));
+        }
+    }
+}
+
+void VM::compile_stmt(const Stmt* stmt)
+{
+    if (auto* local = dynamic_cast<const LocalDecl*>(stmt))
+    {
+        compile_expr(local->init.get());
+        const auto index = emit_symbol(local->name);
+        emit(Opcode::Store);
+        emit(index);
+    }
+
+    if (auto* expr = dynamic_cast<const ExprStmt*>(stmt))
+    {
+        compile_expr(expr->expr.get());
+    }
+}
