@@ -1,0 +1,45 @@
+local x = true
+local and_value = true
+local or_value = false
+
+if x {
+    print <- ("Called the 1st print")               ; Should run
+}
+
+if true {
+    print <- ("Called the 2nd print")               ; Should run
+}
+
+if false {
+    print <- ("Called the 3rd print..?")            ; Should not run
+}
+
+; Both "true" and "false" should be true
+if true and false {
+    print <- ("Called the 4th print..?")            ; Should not run
+}
+
+if true and x {
+    print <- ("Called the 5th print")               ; Should run
+}
+
+if true and x and false {
+    print <- ("Called the 6th print..?")            ; Should not run
+}
+
+; Either "true", "false", or both should be true
+if true or false {
+    print <- ("Called the 7th print")               ; Should run
+}
+
+if true or x {
+    print <- ("Called the 8th print")               ; Should run
+}
+
+if true or x or false {
+    print <- ("Called the 9th print")               ; Should run
+}
+
+if and_value or or_value and false {
+    print <- ("Logical precedence should parse")
+}
