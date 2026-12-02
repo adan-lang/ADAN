@@ -10,6 +10,7 @@
 #include "scope-manager.hh"
 #include "tools.hh"
 #include "type-checker.hh"
+#include "vm.hh"
 
 static constexpr std::string COMPILER_VERSION = "version-1.3.0";
 
@@ -126,6 +127,24 @@ int main(const int argc, char* argv[])
         diagnostics.output();
         return 1;
     }
+
+    VM vm{diagnostics};
+    Chunk bytecode;
+    try
+    {
+        bytecode = vm.compile(program.stmts);
+    }
+    catch (const DiagnosticAbort&)
+    {
+    }
+
+    if (diagnostics.has_errors())
+    {
+        diagnostics.output();
+        return 1;
+    }
+
+    dump_chunk(bytecode);
 
     return 0;
 }
