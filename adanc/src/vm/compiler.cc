@@ -1,4 +1,4 @@
-#include "vm.hh"
+#include "compiler.hh"
 #include "ast.hh"
 #include "ast-helpers.hh"
 #include "chunk.hh"
@@ -7,14 +7,14 @@
 #include <format>
 #include <memory>
 
-Chunk VM::compile(const std::vector<std::unique_ptr<Stmt>>& stmts)
+Chunk Compiler::compile(const std::vector<std::unique_ptr<Stmt>>& stmts)
 {
     for (const auto& stmt : stmts)
         compile_stmt(stmt.get());
     return chunk;
 }
 
-void VM::compile_expr(const Expr* expr)
+void Compiler::compile_expr(const Expr* expr)
 {
     if (auto* literal = dynamic_cast<const IntLiteral*>(expr))
     {
@@ -51,9 +51,22 @@ void VM::compile_expr(const Expr* expr)
             diagnostics.error(std::format("Unsupported binary operator: \"{}\"", op_to_string(binary_expr->op)));
         }
     }
+    else if (auto* unary_expr = dynamic_cast<const UnaryExpr*>(expr))
+    {
+        compile_expr(unary_expr->operand.get());
+
+        switch (unary_expr->op)
+        {
+        case UnaryOp::Minus:
+            emit(Opcode::Negate);
+            break;
+        default:
+            diagnostics.error(std::format("Unsupported unary operator: \"{}\"", op_to_string(unary_expr->op)));
+        }
+    }
 }
 
-void VM::compile_stmt(const Stmt* stmt)
+void Compiler::compile_stmt(const Stmt* stmt)
 {
     if (auto* local = dynamic_cast<const LocalDecl*>(stmt))
     {

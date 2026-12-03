@@ -37,16 +37,19 @@ inline void dump_chunk(const Chunk& chunk)
             std::println("{:04d} | Store: \"[{}]\"", i, chunk.bytecode[++i]);
             break;
         case Opcode::Plus:
-            std::println("{:04d} | Add", i);
+            std::println("{:04d} | Plus", i);
             break;
         case Opcode::Minus:
-            std::println("{:04d} | Sub", i);
+            std::println("{:04d} | Minus", i);
             break;
         case Opcode::Multiply:
-            std::println("{:04d} | Mul", i);
+            std::println("{:04d} | Multiply", i);
             break;
         case Opcode::Divide:
-            std::println("{:04d} | Div", i);
+            std::println("{:04d} | Divide", i);
+            break;
+        case Opcode::Negate:
+            std::println("{:04d} | Negate", i);
             break;
         }
     }

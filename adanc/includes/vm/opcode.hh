@@ -11,4 +11,5 @@ enum class Opcode : std::uint8_t // Each opcode is a byte
     Minus,
     Multiply,
     Divide,
+    Negate,
 };

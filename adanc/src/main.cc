@@ -1,5 +1,7 @@
 #include <cstddef>
 #include <cstdio>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -10,6 +12,7 @@
 #include "scope-manager.hh"
 #include "tools.hh"
 #include "type-checker.hh"
+#include "compiler.hh"
 #include "vm.hh"
 
 static constexpr std::string COMPILER_VERSION = "version-1.3.0";
@@ -128,11 +131,11 @@ int main(const int argc, char* argv[])
         return 1;
     }
 
-    VM vm{diagnostics};
+    Compiler compiler{diagnostics};
     Chunk bytecode;
     try
     {
-        bytecode = vm.compile(program.stmts);
+        bytecode = compiler.compile(program.stmts);
     }
     catch (const DiagnosticAbort&)
     {
@@ -144,7 +147,24 @@ int main(const int argc, char* argv[])
         return 1;
     }
 
-    dump_chunk(bytecode);
+    VM vm{diagnostics};
+    std::optional<std::int64_t> result;
+    try
+    {
+        result = vm.run(bytecode);
+    }
+    catch (const DiagnosticAbort&)
+    {
+    }
+
+    if (diagnostics.has_errors())
+    {
+        diagnostics.output();
+        return 1;
+    }
+
+    if (result)
+        std::println("{}", result.value());
 
     return 0;
 }
