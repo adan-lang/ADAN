@@ -15,7 +15,7 @@
 #include "compiler.hh"
 #include "vm.hh"
 
-static constexpr std::string COMPILER_VERSION = "version-1.3.0";
+static constexpr std::string COMPILER_VERSION = "version-1.3.1";
 
 static inline void show_main_message()
 {
