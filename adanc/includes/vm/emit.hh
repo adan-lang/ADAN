@@ -21,7 +21,10 @@ inline std::uint8_t Compiler::emit_constant(const std::int64_t constant)
 
 inline std::uint8_t Compiler::emit_symbol(const std::string& symbol)
 {
+    if (const auto it = symbols.find(symbol); it != symbols.end())
+        return it->second;
+
     const auto index = static_cast<std::uint8_t>(symbols.size());
-    symbols[symbol] = index;
+    symbols.emplace(symbol, index);
     return index;
 }

@@ -30,6 +30,21 @@ void Compiler::compile_expr(const Expr* expr)
     }
     else if (auto* binary_expr = dynamic_cast<const BinaryExpr*>(expr))
     {
+        if (binary_expr->op == BinaryOp::Equal)
+        {
+            const auto* target = dynamic_cast<const Identifier*>(binary_expr->lhs.get());
+            if (target == nullptr)
+                diagnostics.error(std::format("Assignment target must be a variable"));
+
+            const auto local = symbols.find(target->name);
+            if (local == symbols.end())
+                diagnostics.error(std::format("Variable: \"{}\" does not exist", target->name));
+
+            compile_expr(binary_expr->rhs.get());
+            emit(Opcode::Store);
+            emit(local->second);
+        }
+
         compile_expr(binary_expr->lhs.get());
         compile_expr(binary_expr->rhs.get());
 
@@ -46,6 +61,8 @@ void Compiler::compile_expr(const Expr* expr)
             break;
         case BinaryOp::Divide:
             emit(Opcode::Divide);
+            break;
+        case BinaryOp::Equal:
             break;
         default:
             diagnostics.error(std::format("Unsupported binary operator: \"{}\"", op_to_string(binary_expr->op)));
