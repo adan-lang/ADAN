@@ -10,22 +10,26 @@
 
 --;
 
+; Blocks           --> Indentation-based. Block headers end with ":" and the body is indented one level.
+;                      Spaces or tabs are allowed, but leading whitespace must match exactly within a block.
+
 ; Variables        --> "local <key> = <value>"
 
-; Functions        --> "function <key> -> (<params>) { ... }"            <-- Note, the "-> ()" portion may be omitted if there are no parameters.
-;                  --> "<key> <- (<args>)"                               <-- Note, the "<-" represents passing arguments towards the function, as opposed to
-;                                                                                  the function accepting parameters.
+; Functions        --> "function <key>(<params>):"                      <-- Note, the "()" portion may be omitted if there are no parameters.
+;                  --> "<key>(<args>)"                                  <-- Note, calls are plain, with no arrow.
 
 ; Comments         --> ";", ";--" / "--;"
 
-; For Loops        --> "for <key> = <start>, <goal>, <step>? { ... }"    <-- Note, the ", <step>" aspect may be omitted, defaults to +1.
-;                  --> "for <key> in <array> { ... }"
+; For Loops        --> "for <key> = <start>, <goal>, <step>?:"          <-- Note, the ", <step>" aspect may be omitted, defaults to +1.
+;                  --> "for <key> in <array>:"
 
-; While Loops      --> "while <conditional>? { ... }"                    <-- Note, the loop will run indefinitely the conditional is omitted.
+; While Loops      --> "while <conditional>?:"                          <-- Note, the loop will run indefinitely if the conditional is omitted.
 
-; If Statements    --> "if <conditional>? { ... }"                       <-- Note, if the conditional is omitted, the statement will default to true.
+; If Statements    --> "if <conditional>?:"                             <-- Note, if the conditional is omitted, the statement will default to true.
 
-; Returns          --> "<- <value>"                                      <-- Note, "<-" is shared between this and providing arguments to a function call.
+; Skip             --> "skip"                                           <-- Note, a statement that does nothing, for blocks that need a body.
+
+; Returns          --> "<- <value>"                                     <-- Note, there are no bare return.
 
 ; Binary Operators --> ("+", "-", "*", "/", "^", "%", ">", "<", "!", "=" and their "=" variants, i.e., "+=", or "==" and "!==")
 
@@ -33,11 +37,10 @@
 
 ; Boolean Literals --> true, false
 
-; Strings          --> "Hello", 'world!', `${<var>} was interpolated!`   <-- Note, you cannot use " or ' for interpolation.
+; Strings          --> "Hello", 'world!', `${<var>} was interpolated!`  <-- Note, you cannot use " or ' for interpolation.
 
-; Arrays           --> "[<value>, ...]"                                  <-- Note, arrays are dynamically-sized and homogeneous. The element type is inferred
-;                                                                                  from the literals provided and all subsequent elements must match.
-;
-; Accessing Arrays --> "<array>[<index>]"                                <-- Note, index for arrays begin at 1 instead of 0.
+; Arrays           --> "[<value>, ...]"                                 <-- Note, arrays are dynamically-sized and homogeneous.
 
-print <- ("ADAN's quick reference! View the source of this file for guidance.")
+; Accessing Arrays --> "<array>[<index>]"                               <-- Note, index for arrays begin at 1 instead of 0.
+
+print("ADAN's quick reference! View the source of this file for guidance.")
