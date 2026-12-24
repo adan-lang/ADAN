@@ -9,11 +9,9 @@
 #include <sstream>
 #include <string>
 
-static std::string read_file(std::string source_file)
-{
+static std::string read_file(std::string source_file) {
     std::ifstream file(source_file);
-    if (!file.is_open())
-    {
+    if (!file.is_open()) {
         std::println("Couldn't read file: {}", source_file);
         return "";
     }

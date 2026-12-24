@@ -8,7 +8,7 @@
 
 #include "tokens.hh"
 
-std::string get_token_name(const TokenKind kind) {
+inline std::string get_token_name(const TokenKind kind) {
     switch (kind) {
         case TokenKind::Identifier:
             return "Identifier";
