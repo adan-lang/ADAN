@@ -18,7 +18,7 @@ inline std::string get_token_name(const TokenKind kind) {
             return "Error";
 
         case TokenKind::Assign:
-            return "Error";
+            return "Assign";
         case TokenKind::Equal:
             return "Equal";
         case TokenKind::NotEqual:

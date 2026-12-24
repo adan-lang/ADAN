@@ -60,3 +60,9 @@ target_include_directories(tests PRIVATE
 )
 target_compile_features(tests PRIVATE cxx_std_23)
 target_link_libraries(tests PRIVATE Catch2::Catch2WithMain)
+
+# The integration test lexes quick-reference.adn straight from the source tree.
+target_compile_definitions(adan PRIVATE
+        ADAN_QUICK_REFERENCE="${CMAKE_CURRENT_SOURCE_DIR}/quick-reference.adn")
+target_compile_definitions(tests PRIVATE
+        ADAN_QUICK_REFERENCE="${CMAKE_CURRENT_SOURCE_DIR}/quick-reference.adn")
