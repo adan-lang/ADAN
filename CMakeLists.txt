@@ -38,6 +38,10 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 
 target_link_libraries(${PROJECT_NAME} PRIVATE fast_float)
 
+if (MINGW)
+    target_link_libraries(${PROJECT_NAME} PRIVATE stdc++exp)
+endif ()
+
 if (CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     target_compile_options(${PROJECT_NAME} PRIVATE
             -Wall
