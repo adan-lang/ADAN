@@ -23,3 +23,5 @@ add_executable(${PROJECT_NAME} ${PROJECT_SOURCES} ${PROJECT_HEADERS})
 set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME adan)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${PROJECT_INCLUDE_DIRS})
+
+include(cmake/tests.cmake)
