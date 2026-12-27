@@ -1,0 +1,56 @@
+#pragma once
+
+#include <cstdint>
+#include <format>
+#include <string>
+
+#include "colors.h"
+#include "scanner-helpers.h"
+
+enum class TokenClass : std::uint8_t {
+    Identifier, Eof,
+
+    /* Literals */  Integer, Float,      String,     Boolean,
+
+    /* Symbols */   Plus,    Minus,      Multiply,   Divide,
+                    PlusAS,  MinusAS,    MultiplyAS, DivideAS,
+
+                    Greater, Less,       GreaterEQ,  LessEQ,
+                    Assign,  Equal,
+
+                    LParen,  RParen,     LBrace,     RBrace,
+
+                    Quote,   Apostrophe, Comma,      SemiColon,
+
+                    Arrow,   BackArrow,
+
+    /* Keywords */  Local,   Function,
+                    If,      While,    For,
+                    And,     Or,       Not,
+                    In,
+};
+
+struct Token {
+    TokenClass token_class;
+    std::string lexeme;
+
+    int line{};
+    int column{};
+
+    [[nodiscard("Used for getting a string literal version of a token.")]]
+    std::string to_string() const {
+        return std::format(
+            "Token {{\n"
+            "    class: {}{}{},\n"
+            "    lexeme: {}\"{}\"{},\n"
+            "    line: {}{}{},\n"
+            "    column: {}{}{}\n"
+            "}}",
+
+            Colors::PastelPurple, token_class_name(token_class), Colors::Clear,
+            Colors::PastelGreen,  lexeme, Colors::Clear,
+            Colors::PastelOrange, line,   Colors::Clear,
+            Colors::PastelOrange, column, Colors::Clear
+        );
+    }
+};
