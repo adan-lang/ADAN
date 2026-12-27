@@ -64,8 +64,6 @@ std::string_view token_class_name(const TokenClass token_class) {
             return "Apostrophe";
         case TokenClass::Comma:
             return "Comma";
-        case TokenClass::SemiColon:
-            return "SemiColon";
         case TokenClass::Arrow:
             return "Arrow";
         case TokenClass::BackArrow:
