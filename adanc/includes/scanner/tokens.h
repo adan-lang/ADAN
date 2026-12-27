@@ -40,19 +40,30 @@ struct Token {
     std::size_t column{};
 
     [[nodiscard("Used for getting a string literal version of a token.")]]
-    std::string to_string() const {
-        return std::format(
-            "Token {{\n"
-            "    class: {}{}{},\n"
-            "    lexeme: {}\"{}\"{},\n"
-            "    line: {}{}{},\n"
-            "    column: {}{}{}\n"
-            "}}",
+    std::string to_string(const bool pretty_print = false) const {
+        if (pretty_print) {
+            return std::format(
+                "Token {{\n"
+                "    class: {}{}{},\n"
+                "    lexeme: {}\"{}\"{},\n"
+                "    line: {}{}{},\n"
+                "    column: {}{}{}\n"
+                "}}",
 
-            Colors::PastelPurple, token_class_name(token_class), Colors::Clear,
-            Colors::PastelGreen,  lexeme, Colors::Clear,
-            Colors::PastelOrange, line,   Colors::Clear,
-            Colors::PastelOrange, column, Colors::Clear
-        );
+                Colors::PastelPurple, token_class_name(token_class), Colors::Clear,
+                Colors::PastelGreen,  lexeme, Colors::Clear,
+                Colors::PastelOrange, line,   Colors::Clear,
+                Colors::PastelOrange, column, Colors::Clear
+            );
+        } else {
+            return std::format(
+                "Token {{ class: {}{}{}, lexeme: {}\"{}\"{}, line: {}{}{}, column: {}{}{} }}",
+
+                Colors::PastelPurple, token_class_name(token_class), Colors::Clear,
+                Colors::PastelGreen,  lexeme, Colors::Clear,
+                Colors::PastelOrange, line,   Colors::Clear,
+                Colors::PastelOrange, column, Colors::Clear
+            );
+        }
     }
 };

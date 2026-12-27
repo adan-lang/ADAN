@@ -17,7 +17,7 @@ int main(const int argc, char* argv[]) {
 
     try {
         for (Token token = scanner.next(); token.token_class != TokenClass::Eof; token = scanner.next()) {
-            std::println("{}", token.to_string());
+            std::println("{}", token.to_string(false));
         }
     } catch (const std::exception& error) {
         std::println(stderr, "{}", error.what());
