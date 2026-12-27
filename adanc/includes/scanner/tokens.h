@@ -34,8 +34,8 @@ struct Token {
     TokenClass token_class;
     std::string lexeme;
 
-    int line{};
-    int column{};
+    std::size_t line{};
+    std::size_t column{};
 
     [[nodiscard("Used for getting a string literal version of a token.")]]
     std::string to_string() const {
