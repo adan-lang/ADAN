@@ -9,16 +9,16 @@
 
 #include "tokens.h"
 
-const std::unordered_map<TokenClass, std::string> keywords = {
-    {TokenClass::Local, "local"},
-    {TokenClass::Function, "function"},
-    {TokenClass::If, "if"},
-    {TokenClass::While, "while"},
-    {TokenClass::For, "for"},
-    {TokenClass::And, "and"},
-    {TokenClass::Or, "or"},
-    {TokenClass::Not, "not"},
-    {TokenClass::In, "in"},
+const std::unordered_map<std::string_view, TokenClass> keywords = {
+    {"local", TokenClass::Local},
+    {"function", TokenClass::Function},
+    {"if", TokenClass::If},
+    {"while", TokenClass::While},
+    {"for", TokenClass::For},
+    {"and", TokenClass::And},
+    {"or", TokenClass::Or},
+    {"not", TokenClass::Not},
+    {"in", TokenClass::In},
 };
 
 class Lexer {
@@ -60,7 +60,7 @@ private:
                 advance();
             }
 
-            if (peek() == ';' && peek(1) == '-' && peek(2) == '-') {
+            if (peek() == ';' && peek(1) == '-' && peek(2) == '-' && peek(3) != '-') {
                 const std::size_t s_line{line};
                 advance(); advance(); advance();
 
@@ -108,7 +108,6 @@ private:
                 return '\v';
             default:
                 // Unknown escape sequence.
-                throw std::runtime_error(std::format("Unknown escape sequence: \"{}\" on line {}", sequence, line));
                 return sequence;
         }
     }
