@@ -34,7 +34,10 @@ public:
         const std::size_t s_column = 1
     ): source{_source}, line{s_line}, column{s_column} {}
 
+    Token next();
+
 private:
+
     [[nodiscard("Used for identifying if the scanner has scanned everything available.")]]
     bool is_end() {
         return position >= source.length();
@@ -43,6 +46,15 @@ private:
     [[nodiscard("Used for scanner look-ahead without adjusting the position in the source.")]]
     char peek(const std::size_t offset = 0) {
         return (position + offset >= source.length()) ? '\0' : source[position + offset];
+    }
+
+    static bool is_digit(const char character) {
+        return std::isdigit(static_cast<unsigned char>(character));
+    }
+
+    // Letters, digits and underscores.
+    static bool is_word(const char character) {
+        return std::isalnum(static_cast<unsigned char>(character)) || character == '_';
     }
 
     void advance() {
@@ -61,7 +73,7 @@ private:
             }
 
             if (peek() == ';' && peek(1) == '-' && peek(2) == '-' && peek(3) != '-') {
-                const std::size_t s_line{line};
+                const std::size_t s_line{line}, s_column{column};
                 advance(); advance(); advance();
 
                 bool ended{};
@@ -77,7 +89,7 @@ private:
 
                 if (!ended) {
                     // Unterminated multiline comment.
-                    throw std::runtime_error(std::format("Unterminated multiline comment starting on line {}", s_line));
+                    throw std::runtime_error(std::format("Unterminated multiline comment starting on line {}:{}", s_line, s_column));
                 }
             } else if (peek() == ';') {
                 while (!is_end() && peek() != '\n') {
@@ -92,12 +104,16 @@ private:
         switch (sequence) {
             case 'n':
                 return '\n';
+            case 'r':
+                return '\r';
             case 't':
                 return '\t';
             case '\\':
                 return '\\';
             case '"':
                 return '"';
+            case '\'':
+                return '\'';
             case '`':
                 return '`';
             case '0':
@@ -108,7 +124,7 @@ private:
                 return '\v';
             default:
                 // Unknown escape sequence.
-                return sequence;
+                throw std::runtime_error(std::format("Unknown escape sequence: \"\\{}\" on line {}:{}", sequence, line, column));
         }
     }
 };
