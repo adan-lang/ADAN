@@ -20,7 +20,7 @@ enum class TokenClass : std::uint8_t {
 
                     LParen,  RParen,     LBrace,     RBrace,
 
-                    Quote,   Apostrophe, Comma,      SemiColon,
+                    Quote,   Apostrophe, Comma,
 
                     Arrow,   BackArrow,
 
