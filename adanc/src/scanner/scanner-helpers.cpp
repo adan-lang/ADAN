@@ -62,10 +62,6 @@ std::string_view token_class_name(const TokenClass token_class) {
             return "LBrace";
         case TokenClass::RBrace:
             return "RBrace";
-        case TokenClass::Quote:
-            return "Quote";
-        case TokenClass::Apostrophe:
-            return "Apostrophe";
         case TokenClass::Comma:
             return "Comma";
         case TokenClass::Arrow:
