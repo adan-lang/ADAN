@@ -17,6 +17,8 @@ list(REMOVE_DUPLICATES PROJECT_INCLUDE_DIRS)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+include(cmake/dependencies.cmake)
+
 add_executable(${PROJECT_NAME} ${PROJECT_SOURCES} ${PROJECT_HEADERS})
 set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME adan)
 
