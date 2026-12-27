@@ -10,23 +10,25 @@
 enum class TokenClass : std::uint8_t {
     Identifier, Eof,
 
-    /* Literals */  Integer, Float,      String,     Boolean,
+    /* Literals */  Integer,   Float,      String,     Boolean,
 
-    /* Symbols */   Plus,    Minus,      Multiply,   Divide,
-                    PlusAS,  MinusAS,    MultiplyAS, DivideAS,
+    /* Symbols */   Plus,      Minus,      Multiply,   Divide,
+                    PlusAS,    MinusAS,    MultiplyAS, DivideAS,
 
-                    Greater, Less,       GreaterEQ,  LessEQ,
-                    Assign,  Equal,
+                    Increment, Decrement,
 
-                    LParen,  RParen,     LBrace,     RBrace,
+                    Greater,   Less,       GreaterEQ,  LessEQ,
+                    Assign,    Equal,
 
-                    Quote,   Apostrophe, Comma,
+                    LParen,    RParen,     LBrace,     RBrace,
 
-                    Arrow,   BackArrow,
+                    Quote,     Apostrophe, Comma,
 
-    /* Keywords */  Local,   Function,
-                    If,      While,    For,
-                    And,     Or,       Not,
+                    Arrow,     BackArrow,
+
+    /* Keywords */  Local,     Function,
+                    If,        While,    For,
+                    And,       Or,       Not,
                     In,
 };
 

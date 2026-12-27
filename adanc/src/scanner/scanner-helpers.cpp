@@ -38,6 +38,10 @@ std::string_view token_class_name(const TokenClass token_class) {
             return "MultiplyAS";
         case TokenClass::DivideAS:
             return "DivideAS";
+        case TokenClass::Increment:
+            return "Increment";
+        case TokenClass::Decrement:
+            return "Decrement";
         case TokenClass::Greater:
             return "Greater";
         case TokenClass::Less:
