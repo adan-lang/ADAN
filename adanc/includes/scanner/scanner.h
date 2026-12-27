@@ -1,0 +1,115 @@
+#pragma once
+
+#include <cctype>
+#include <cstddef>
+#include <format>
+#include <stdexcept>
+#include <string_view>
+#include <unordered_map>
+
+#include "tokens.h"
+
+const std::unordered_map<TokenClass, std::string> keywords = {
+    {TokenClass::Local, "local"},
+    {TokenClass::Function, "function"},
+    {TokenClass::If, "if"},
+    {TokenClass::While, "while"},
+    {TokenClass::For, "for"},
+    {TokenClass::And, "and"},
+    {TokenClass::Or, "or"},
+    {TokenClass::Not, "not"},
+    {TokenClass::In, "in"},
+};
+
+class Lexer {
+    std::string_view source{};
+    std::size_t position{};
+    std::size_t line{1};
+    std::size_t column{1};
+
+public:
+    explicit Lexer(
+        const std::string_view _source,
+        const std::size_t s_line = 1,
+        const std::size_t s_column = 1
+    ): source{_source}, line{s_line}, column{s_column} {}
+
+private:
+    [[nodiscard("Used for identifying if the scanner has scanned everything available.")]]
+    bool is_end() {
+        return position >= source.length();
+    }
+
+    [[nodiscard("Used for scanner look-ahead without adjusting the position in the source.")]]
+    char peek(const std::size_t offset = 0) {
+        return (position + offset >= source.length()) ? '\0' : source[position + offset];
+    }
+
+    void advance() {
+        if (!is_end()) {
+            if (source[position++] == '\n') {
+                ++line;
+                column = 1;
+            } else ++column;
+        }
+    }
+
+    void skip_trivia() {
+        while (!is_end()) {
+            while (std::isspace(peek())) {
+                advance();
+            }
+
+            if (peek() == ';' && peek(1) == '-' && peek(2) == '-') {
+                const std::size_t s_line{line};
+                advance(); advance(); advance();
+
+                bool ended{};
+                while (!is_end()) {
+                    if (peek() == '-' && peek(1) == '-' && peek(2) == ';') {
+                        advance(); advance(); advance();
+                        ended = true;
+                        break;
+                    }
+
+                    advance();
+                }
+
+                if (!ended) {
+                    // Unterminated multiline comment.
+                    throw std::runtime_error(std::format("Unterminated multiline comment starting on line {}", s_line));
+                }
+            } else if (peek() == ';') {
+                while (!is_end() && peek() != '\n') {
+                    advance();
+                }
+            } else break;
+        }
+    }
+
+    [[nodiscard("Used for character escape sequences or allowing special characters in strings.")]]
+    char escape_sequences(const char sequence) {
+        switch (sequence) {
+            case 'n':
+                return '\n';
+            case 't':
+                return '\t';
+            case '\\':
+                return '\\';
+            case '"':
+                return '"';
+            case '`':
+                return '`';
+            case '0':
+                return '\0';
+            case 'b':
+                return '\b';
+            case 'v':
+                return '\v';
+            default:
+                // Unknown escape sequence.
+                throw std::runtime_error(std::format("Unknown escape sequence: \"{}\" on line {}", sequence, line));
+                return sequence;
+        }
+    }
+};
