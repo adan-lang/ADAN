@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.5.1)
+cmake_minimum_required(VERSION 4.5.2)
 
 project(ADAN VERSION 1.3.3 LANGUAGES CXX)
 
